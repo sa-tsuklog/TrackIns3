@@ -57,10 +57,13 @@ Quaternion<float> EkfilterMain::calcAttFromMagAcl(const float mps2Acl[3], const 
 }
 
 void EkfilterMain::EkfilterMainTask(){
+	Power::GetInstance()->tusb4020Reset(true);
+	vTaskDelay(1);
 	EKFilter ekf;
 	ekf.reset();
 
 	Power::GetInstance()->power3V3AOn(true);
+	Power::GetInstance()->power1V1On(true);
 
 	vTaskDelay(100);
 	Sch16t::GetInstance()->reset(false);
@@ -111,77 +114,57 @@ void EkfilterMain::EkfilterMainTask(){
 	int32_t count = 0;
 	bool magUpdated = false;
 	while(1){
-		Sch16t::GetInstance()->waitDReady();
-		LED::GetInstance()->setOn(true);
-		Sch16t::GetInstance()->readSensorData(rpsRate, mpspsAcl, &degCTemp);
-
-		ekf.predict(mpspsAcl, rpsRate,count);
-
-		magUpdated = false;
-		if(BM1422::GetInstance()->isDReady()){
-			BM1422::GetInstance()->readSensorData(mag);
-			ekf.update(mPosObs, mpsVelObs, mag);
-			magUpdated = true;
-		}
-
-		if(count % 20 == 0){
-			float radRoll,radPitch, radHeading;
-			Quaternion<float> qAtt = ekf.getAttitude();
-			float mPos[3];
-			ekf.getMPos(mPos);
-			radRoll = qAtt.getRadRoll();
-			radPitch = qAtt.getRadPitch();
-			radHeading = qAtt.getRadHeading();
-
-			ekf.getRateBias(rpsRateBias);
-
-//			printf("att: %.3f, %.3f, %.3f, pos = %.3f, %.3f, %.3f\n",radRoll*180/M_PI,radPitch*180/M_PI,radHeading*180/M_PI, mPos[0],mPos[1],mPos[2]);
-
-//			printf("att: %.3f, %.3f, %.3f\n",radRoll*180/M_PI,radPitch*180/M_PI,radHeading*180/M_PI);
-
-//			printf("att: %.3f, %.3f, %.3f, rate = %.3f, %.3f, %.3f, bias = %.3f, %.3f, %.3f\n",radRoll*180/M_PI,radPitch*180/M_PI,radHeading*180/M_PI,(rpsRate[0]-rpsRateBias[0])*1000,(rpsRate[1]-rpsRateBias[1])*1000,(rpsRate[2]-rpsRateBias[2])*1000,rpsRateBias[0]*1000,rpsRateBias[1]*1000,rpsRateBias[2]*1000);
-
-
-//			Quaternion<float> aclMagAtt = calcAttFromMagAcl(mpspsAcl,mag);
-//			float radAclMagRoll = aclMagAtt.getRadRoll();
-//			float radAclMagPitch = aclMagAtt.getRadPitch();
-//			float radAclMagHeading = aclMagAtt.getRadHeading();
-//			printf("att: %.3f, %.3f, %.3f, aclMagAtt = %.3f, %.3f, %.3f\n",radRoll*180/M_PI,radPitch*180/M_PI,radHeading*180/M_PI, radAclMagRoll*180/M_PI,radAclMagPitch*180/M_PI,radAclMagHeading*180/M_PI);
-
-
-//			printf("att: %.3f, %.3f, %.3f, mag = %.3f, %.3f, %.3f\n",radRoll*180/M_PI,radPitch*180/M_PI,radHeading*180/M_PI,mag[0],mag[1],mag[2]);
-
-		}
-
-//		if(count%10 == 0){
-//			printf("%d,%.6f,%.6f,%.6f,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%.3f\n",count,rpsRate[0],rpsRate[1],rpsRate[2],mpspsAcl[0],mpspsAcl[1],mpspsAcl[2],magUpdated,mag[0],mag[1],mag[2]);
+//		Sch16t::GetInstance()->waitDReady();
+//		LED::GetInstance()->setOn(true);
+//		Sch16t::GetInstance()->readSensorData(rpsRate, mpspsAcl, &degCTemp);
+//
+//		ekf.predict(mpspsAcl, rpsRate,count);
+//
+//		magUpdated = false;
+//		if(BM1422::GetInstance()->isDReady()){
+//			BM1422::GetInstance()->readSensorData(mag);
+//			ekf.update(mPosObs, mpsVelObs, mag);
+//			magUpdated = true;
 //		}
-
-		if(count < BIAS_RECORD_COUNT){
-			if(count % 100 == 0){
-				printf("%d\n",count);
-			}
-		}else if(count < BIAS_RECORD_COUNT*2){
-			rateSum[0] += rpsRate[0];
-			rateSum[1] += rpsRate[1];
-			rateSum[2] += rpsRate[2];
-			if(count % 100 == 0){
-				printf("%d\n",count);
-			}
-		}else{
-			float time = (count -BIAS_RECORD_COUNT*2)/737.5;
-			radAngle[0] += (rpsRate[0] - rateSum[0]/BIAS_RECORD_COUNT)/737.5;
-			radAngle[1] += (rpsRate[1] - rateSum[1]/BIAS_RECORD_COUNT)/737.5;
-			radAngle[2] += (rpsRate[2] - rateSum[2]/BIAS_RECORD_COUNT)/737.5;
-			if(count %20 == 0){
-				printf("%.3f [s], %.3lf, %.3lf, %.3lf [deg]\n",time,radAngle[0]*180/M_PI,radAngle[1]*180/M_PI,radAngle[2]*180/M_PI);
-			}
-		}
-
-
-		LED::GetInstance()->setOn(false);
-
-		count++;
+//
+//		if(count % 20 == 0){
+//			float radRoll,radPitch, radHeading;
+//			Quaternion<float> qAtt = ekf.getAttitude();
+//			float mPos[3];
+//			ekf.getMPos(mPos);
+//			radRoll = qAtt.getRadRoll();
+//			radPitch = qAtt.getRadPitch();
+//			radHeading = qAtt.getRadHeading();
+//
+//			ekf.getRateBias(rpsRateBias);
+//
+////			printf("att: %.3f, %.3f, %.3f, pos = %.3f, %.3f, %.3f\n",radRoll*180/M_PI,radPitch*180/M_PI,radHeading*180/M_PI, mPos[0],mPos[1],mPos[2]);
+//
+////			printf("att: %.3f, %.3f, %.3f\n",radRoll*180/M_PI,radPitch*180/M_PI,radHeading*180/M_PI);
+//
+////			printf("att: %.3f, %.3f, %.3f, rate = %.3f, %.3f, %.3f, bias = %.3f, %.3f, %.3f\n",radRoll*180/M_PI,radPitch*180/M_PI,radHeading*180/M_PI,(rpsRate[0]-rpsRateBias[0])*1000,(rpsRate[1]-rpsRateBias[1])*1000,(rpsRate[2]-rpsRateBias[2])*1000,rpsRateBias[0]*1000,rpsRateBias[1]*1000,rpsRateBias[2]*1000);
+//
+//
+////			Quaternion<float> aclMagAtt = calcAttFromMagAcl(mpspsAcl,mag);
+////			float radAclMagRoll = aclMagAtt.getRadRoll();
+////			float radAclMagPitch = aclMagAtt.getRadPitch();
+////			float radAclMagHeading = aclMagAtt.getRadHeading();
+////			printf("att: %.3f, %.3f, %.3f, aclMagAtt = %.3f, %.3f, %.3f\n",radRoll*180/M_PI,radPitch*180/M_PI,radHeading*180/M_PI, radAclMagRoll*180/M_PI,radAclMagPitch*180/M_PI,radAclMagHeading*180/M_PI);
+//
+//
+////			printf("att: %.3f, %.3f, %.3f, mag = %.3f, %.3f, %.3f\n",radRoll*180/M_PI,radPitch*180/M_PI,radHeading*180/M_PI,mag[0],mag[1],mag[2]);
+//
+//		}
+//
+////		if(count%10 == 0){
+////			printf("%d,%.6f,%.6f,%.6f,%.3f,%.3f,%.3f,%d,%.3f,%.3f,%.3f\n",count,rpsRate[0],rpsRate[1],rpsRate[2],mpspsAcl[0],mpspsAcl[1],mpspsAcl[2],magUpdated,mag[0],mag[1],mag[2]);
+////		}
+//
+//		LED::GetInstance()->setOn(false);
+//
+//		count++;
+		vTaskDelay(1000);
+		printf("EKF Disabled\n");
 	}
 }
 
