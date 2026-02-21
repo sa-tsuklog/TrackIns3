@@ -38,6 +38,7 @@ private:
 			-0.15320915
 	};
 	static constexpr float MAG_OFFSET_GAIN = 0.19/2;
+	static constexpr float MAG_SCALE = 1/0.140;	//uT単位から+-1にスケール
 
 	void read(uint8_t regAddress, uint8_t* data, uint8_t size);
 	void writeSingle(uint8_t regAddress,uint8_t data);

@@ -70,9 +70,9 @@ void BM1422::readSensorData(float mag[3]){
 		rawMag2 |= 0xC000;
 	}
 
-	mag[0] = (float(rawMag1)/0x2000 - MAG_OFFSET[1]);
-	mag[1] = (float(rawMag0)/0x2000 - MAG_OFFSET[0]);
-	mag[2] =-(float(rawMag2)/0x2000 - MAG_OFFSET[2]);
+	mag[0] = (float(rawMag1)/0x2000 - MAG_OFFSET[1]) * MAG_SCALE;
+	mag[1] = (float(rawMag0)/0x2000 - MAG_OFFSET[0]) * MAG_SCALE;
+	mag[2] =-(float(rawMag2)/0x2000 - MAG_OFFSET[2]) * MAG_SCALE;
 }
 
 void BM1422::test(){

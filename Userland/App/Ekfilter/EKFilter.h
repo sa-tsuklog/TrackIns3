@@ -17,7 +17,7 @@ private:
 	static constexpr float RPS_RATE_ERROR = 0.001;
 	static constexpr float M_POS_OBS_ERROR = 5.0;
 	static constexpr float MPS_VEL_OBS_ERROR = 0.2;
-	static constexpr float MAG_OBS_ERROR = 0.2;
+	static constexpr float MAG_OBS_ERROR = 3.0;
 	static constexpr float M_INITIAL_POS_ERROR = 0;
 	static constexpr float MPS_INITIAL_VEL_ERROR = 0;
 	static constexpr float RAD_INITIAL_ATT_ERROR = 5 * M_PI / 180;

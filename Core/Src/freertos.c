@@ -26,6 +26,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "App/Ekfilter/EKfilterMain.h"
+#include "App/Ekfilter/EkfSensorManagement.h"
 #include "Device/Stdout/Stdout.h"
 /* USER CODE END Includes */
 
@@ -73,6 +74,18 @@ const osThreadAttr_t stdoutTxTask_attributes = {
   .stack_size = sizeof(stdoutTxTaskBuffer),
   .priority = (osPriority_t) osPriorityLow,
 };
+/* Definitions for ekfSensorTask */
+osThreadId_t ekfSensorTaskHandle;
+uint32_t ekfSensorTaskBuffer[ 256 ];
+osStaticThreadDef_t ekfSensorTaskControlBlock;
+const osThreadAttr_t ekfSensorTask_attributes = {
+  .name = "ekfSensorTask",
+  .cb_mem = &ekfSensorTaskControlBlock,
+  .cb_size = sizeof(ekfSensorTaskControlBlock),
+  .stack_mem = &ekfSensorTaskBuffer[0],
+  .stack_size = sizeof(ekfSensorTaskBuffer),
+  .priority = (osPriority_t) osPriorityHigh,
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -81,6 +94,7 @@ const osThreadAttr_t stdoutTxTask_attributes = {
 
 void ekfMainTaskEntry(void *argument);
 void stdoutTxTaskEntry(void *argument);
+void ekfSensorTaskEntry(void *argument);
 
 extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -117,6 +131,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of stdoutTxTask */
   stdoutTxTaskHandle = osThreadNew(stdoutTxTaskEntry, NULL, &stdoutTxTask_attributes);
+
+  /* creation of ekfSensorTask */
+  ekfSensorTaskHandle = osThreadNew(ekfSensorTaskEntry, NULL, &ekfSensorTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -157,6 +174,21 @@ void stdoutTxTaskEntry(void *argument)
   /* Infinite loop */
   stdoutTxTask(NULL);
   /* USER CODE END stdoutTxTaskEntry */
+}
+
+/* USER CODE BEGIN Header_ekfSensorTaskEntry */
+/**
+* @brief Function implementing the ekfSensorTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_ekfSensorTaskEntry */
+void ekfSensorTaskEntry(void *argument)
+{
+  /* USER CODE BEGIN ekfSensorTaskEntry */
+  /* Infinite loop */
+  prvEkfSensorManagementTaskEntry(NULL);
+  /* USER CODE END ekfSensorTaskEntry */
 }
 
 /* Private application code --------------------------------------------------*/
