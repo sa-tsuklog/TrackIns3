@@ -29,9 +29,9 @@ EkfilterMain::EkfilterMain(){
 	tapDetectedCount = 0;
 	radRefHeading = 0;
 	refAtt = Quaternion<float>::fromEuler(0, 0, RAD_REF_HEADING_CORRECTION).con()* Quaternion<float>::fromEuler(0, RAD_REF_PITCH_CORRECTION, 0).con() * Quaternion<float>::fromEuler(RAD_REF_ROLL_CORRECTION,0,0).con() * Quaternion<float>::fromEuler(RAD_REF_ROLL_BASE,RAD_REF_PITCH_BASE,0);
-	rx = 0.0;
-	ry = 0.0;
-	rz = 0.0;
+	radRx = 0.0;
+	radRy = 0.0;
+	radRz = 0.0;
 	omegaX = 0.0;
 	omegaY = 0.0;
 	omegaZ = 0.0;
@@ -109,90 +109,84 @@ float EkfilterMain::radRemapRoll(float radRoll){
 
 void EkfilterMain::sendReport(int32_t count,Quaternion<float> qAtt){
 	float tmpRx,tmpRy,tmpRz;
-	tmpRx = qAtt.getRadRoll()/M_PI;
-	tmpRy = radRemapPitchqAtt.getRadPitch())/(M_PI/2);
-	tmpRz = radRemapHeading(qAtt.getRadHeading())/M_PI;
+	tmpRx = qAtt.getRadRoll();
+	tmpRy = qAtt.getRadPitch();
+	tmpRz = qAtt.getRadHeading();
 
 	float joypadServoGainRx;
 	float joypadServoGainRy;
 	float joypadServoGainRz;
 
-	if(tmpRx - rx < -JOYPAD_SERVO_GAIN_THRESHOLD || tmpRx -rx > JOYPAD_SERVO_GAIN_THRESHOLD){
+	if(tmpRx - radRx < -RAD_JOYPAD_SERVO_GAIN_THRESHOLD || tmpRx -radRx > RAD_JOYPAD_SERVO_GAIN_THRESHOLD){
 		joypadServoGainRx = JOYPAD_SERVO_GAIN;
 	}else{
-		joypadServoGainRx = (JOYPAD_SERVO_GAIN-JOYPAD_SERVO_GAIN_FLOOR) * fabsf(tmpRx-rx)/JOYPAD_SERVO_GAIN_THRESHOLD + JOYPAD_SERVO_GAIN_FLOOR;
+		joypadServoGainRx = (JOYPAD_SERVO_GAIN-JOYPAD_SERVO_GAIN_FLOOR) * fabsf(tmpRx-radRx)/RAD_JOYPAD_SERVO_GAIN_THRESHOLD + JOYPAD_SERVO_GAIN_FLOOR;
 	}
 
-	if(tmpRy - ry < -JOYPAD_SERVO_GAIN_THRESHOLD || tmpRy -ry > JOYPAD_SERVO_GAIN_THRESHOLD){
+	if(tmpRy - radRy < -RAD_JOYPAD_SERVO_GAIN_THRESHOLD || tmpRy -radRy > RAD_JOYPAD_SERVO_GAIN_THRESHOLD){
 		joypadServoGainRy = JOYPAD_SERVO_GAIN;
 	}else{
-		joypadServoGainRy = (JOYPAD_SERVO_GAIN-JOYPAD_SERVO_GAIN_FLOOR) * fabsf(tmpRy-ry)/JOYPAD_SERVO_GAIN_THRESHOLD + JOYPAD_SERVO_GAIN_FLOOR;
+		joypadServoGainRy = (JOYPAD_SERVO_GAIN-JOYPAD_SERVO_GAIN_FLOOR) * fabsf(tmpRy-radRy)/RAD_JOYPAD_SERVO_GAIN_THRESHOLD + JOYPAD_SERVO_GAIN_FLOOR;
 	}
 
-	if(tmpRz - rz < -JOYPAD_SERVO_GAIN_THRESHOLD || tmpRz -rz > JOYPAD_SERVO_GAIN_THRESHOLD){
+	if(tmpRz - radRz < -RAD_JOYPAD_SERVO_GAIN_THRESHOLD || tmpRz - radRz > RAD_JOYPAD_SERVO_GAIN_THRESHOLD){
 		joypadServoGainRz = JOYPAD_SERVO_GAIN;
 	}else{
-		joypadServoGainRz = (JOYPAD_SERVO_GAIN-JOYPAD_SERVO_GAIN_FLOOR) * fabsf(tmpRz-rz)/JOYPAD_SERVO_GAIN_THRESHOLD + JOYPAD_SERVO_GAIN_FLOOR;
+		joypadServoGainRz = (JOYPAD_SERVO_GAIN-JOYPAD_SERVO_GAIN_FLOOR) * fabsf(tmpRz-radRz)/RAD_JOYPAD_SERVO_GAIN_THRESHOLD + JOYPAD_SERVO_GAIN_FLOOR;
 	}
 
-	omegaX = omegaX*JOYPAD_SERVO_I_SMOOTHING_FACTOR * omegaX + (1-JOYPAD_SERVO_I_SMOOTHING_FACTOR)*(tmpRx-rx);
-	omegaY = omegaY*JOYPAD_SERVO_I_SMOOTHING_FACTOR * omegaY + (1-JOYPAD_SERVO_I_SMOOTHING_FACTOR)*(tmpRy-ry);
-	omegaZ = omegaZ*JOYPAD_SERVO_I_SMOOTHING_FACTOR * omegaZ + (1-JOYPAD_SERVO_I_SMOOTHING_FACTOR)*(tmpRz-rz);
+	omegaX = omegaX*JOYPAD_SERVO_I_SMOOTHING_FACTOR + (1-JOYPAD_SERVO_I_SMOOTHING_FACTOR)*(tmpRx-radRx);
+	omegaY = omegaY*JOYPAD_SERVO_I_SMOOTHING_FACTOR + (1-JOYPAD_SERVO_I_SMOOTHING_FACTOR)*(tmpRy-radRy);
+	omegaZ = omegaZ*JOYPAD_SERVO_I_SMOOTHING_FACTOR + (1-JOYPAD_SERVO_I_SMOOTHING_FACTOR)*(tmpRz-radRz);
 
-	rx = rx + joypadServoGainRx*omegaX;
-	ry = ry + joypadServoGainRy*omegaY;
-	rz = rz + joypadServoGainRz*omegaZ;
+	radRx = radRx + joypadServoGainRx*omegaX;
+	radRy = radRy + joypadServoGainRy*omegaY;
+	radRz = radRz + joypadServoGainRz*omegaZ;
 
-//	float remapRy = radRemapPitch(tmpRy);
-//	float remapRz = radRemapPitch(tmpRz);
-//	ry = radRemapPitch(ry * M_PI/2) / (M_PI/2);
-//	rz = radRemapHeading(rz * M_PI)/ M_PI;
-
-	printf("%.3f, %.3f, %.3f\n",omegaX,omegaY,omegaZ);
-
-	if(rx < -1.0f){
-		rx = -1.0f;
-	}else if(rx > 1.0f){
-		rx = 1.0f;
-	}
-	if(ry < -1.0f){
-		ry = -1.0f;
-	}else if(ry > 1.0f){
-		ry = 1.0f;
-	}
-	if(rz < -1.0f){
-		rz = -1.0f;
-	}else if(rz > 1.0f){
-		rz = 1.0f;
+	if(radRx < -RAD_ROLL_LIMIT){
+		radRx = -RAD_ROLL_LIMIT;
+	}else if(radRx > RAD_ROLL_LIMIT){
+		radRx = RAD_ROLL_LIMIT;
 	}
 
-//	if(count%8 == 0){
-//		printf("(%.3f, %.3f, %.3f) gain=(%.3f, %.3f, %.3f)\n",rx,ry,rz,joypadServoGainRx,joypadServoGainRy,joypadServoGainRz);
+	if(radRy < -RAD_PITCH_LIMIT){
+		radRy = -RAD_PITCH_LIMIT;
+	}else if(radRy > RAD_PITCH_LIMIT){
+		radRy = RAD_PITCH_LIMIT;
+	}
+
+	if(radRz < -RAD_HEADING_LIMIT){
+		radRz = -RAD_HEADING_LIMIT;
+	}else if(radRz > RAD_HEADING_LIMIT){
+		radRz = RAD_HEADING_LIMIT;
+	}
+
+	float radRemappedX,radRemappedY,radRemappedZ;
+	radRemappedX = radRemapRoll(radRx);
+	radRemappedY = radRemapPitch(radRy);
+	radRemappedZ = radRemapHeading(radRz);
+
+//	if(radRemappedY > M_PI/2 + RAD_HEADING_SUPPRESSION_OVER_PITCH_90DEG){
+//		radRemappedZ = 0;
+//	}else if(radRemappedY > M_PI/2){
+//		radRemappedZ *= (RAD_HEADING_SUPPRESSION_OVER_PITCH_90DEG - (radRemappedY-M_PI/2))/RAD_HEADING_SUPPRESSION_OVER_PITCH_90DEG;
 //	}
+
 
 	struct joypadHID_t joypadHID;
 	joypadHID.reportId = 1;
 	joypadHID.axisX = 32768;
-	joypadHID.axisY = 32768 - 32767*rx;	//首の傾きで左右移動するためrxをy軸に入力
-	joypadHID.axisZ = 32767*cos(rx);	//首の傾けると微妙に下に移動
-	joypadHID.axisRx = 32768 - 32767*rx;
-	joypadHID.axisRy = 32768 - 32767*ry;
-	joypadHID.axisRz = 32768 + 32767*rz;
-//	joypadHID.buttons = 0x00;
-//	joypadHID.reportId = 1;
-//	joypadHID.axisX = 32768;
-//	joypadHID.axisY = 32768;
-//	joypadHID.axisZ = 32768;
-//	joypadHID.axisRx = 32768;
-//	joypadHID.axisRy = 32768;
-//	joypadHID.axisRz = 32768;
-//	joypadHID.buttons = 0x00;
+	joypadHID.axisY = 32768 - 32767*radRemappedX/RAD_DCS_ANGLE_LIMIT_ROLL;	//首の傾きで左右移動するためrxをy軸に入力
+	joypadHID.axisZ = 32767*cos(radRemappedX);	//首の傾けると微妙に下に移動
+	joypadHID.axisRx = 32768 - 32767*radRemappedX/RAD_DCS_ANGLE_LIMIT_ROLL;
+	joypadHID.axisRy = 32768 - 32768/2*radRemappedY/RAD_DCS_ANGLE_LIMIT_PITCH;
+	joypadHID.axisRz = 32768 + 32768/2*radRemappedZ/RAD_DCS_ANGLE_LIMIT_HEADING;
 
 	uint8_t ret;
 	if(hUsbDeviceFS.dev_state == USBD_STATE_CONFIGURED){
 		ret = USBD_CUSTOM_HID_SendReport(&hUsbDeviceFS, (uint8_t*)&joypadHID, sizeof(struct joypadHID_t));
 		if(ret == USBD_BUSY){
-//			printf("joypad busy\n");
+			printf("joypad busy\n");
 		}
 	}
 	if(count%16 == 0){
@@ -259,7 +253,7 @@ void EkfilterMain::EkfilterMainTask(){
 			radRefHeading = relativeAtt_noHeadingCorrection.getRadHeading();
 		}
 
-		if(count %2 == 0){
+		if(count %1 == 0){
 			LED::GetInstance()->setOn(true);
 
 			sendReport(count,relativeAtt);
