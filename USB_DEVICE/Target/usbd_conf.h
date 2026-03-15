@@ -77,7 +77,7 @@
 /*---------- -----------*/
 #define USBD_CUSTOMHID_OUTREPORT_BUF_SIZE     16U
 /*---------- -----------*/
-#define USBD_CUSTOM_HID_REPORT_DESC_SIZE     62U
+#define USBD_CUSTOM_HID_REPORT_DESC_SIZE     46U
 /*---------- -----------*/
 #define CUSTOM_HID_FS_BINTERVAL     0x01U
 

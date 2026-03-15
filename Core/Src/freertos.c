@@ -52,7 +52,7 @@ typedef StaticTask_t osStaticThreadDef_t;
 /* USER CODE END Variables */
 /* Definitions for ekfMainTask */
 osThreadId_t ekfMainTaskHandle;
-uint32_t ekfMainBuffer[ 4096 ];
+uint32_t ekfMainBuffer[ 8192 ];
 osStaticThreadDef_t ekfMainControlBlock;
 const osThreadAttr_t ekfMainTask_attributes = {
   .name = "ekfMainTask",

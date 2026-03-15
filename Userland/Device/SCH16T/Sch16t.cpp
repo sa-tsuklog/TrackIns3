@@ -135,6 +135,9 @@ void Sch16t::init(){
 	write48(0x0028,0x1324);//CTRL_RATE
 	write48(0x0029,0x1324);//ACC12
 	write48(0x002A,0x0000);//ACC3
+	write48(0x0025,0x0092);//FILT_RATE
+	write48(0x0026,0x0092);//FILT_ACC12
+	write48(0x0027,0x0092);//FILT_ACC3
 	write48(0x0033,0x202C);//CTRL_USER_IF
 	write48(0x0035,0x0001);//CTRL_MODE (EN_SENSOR=1)
 	vTaskDelay(215);

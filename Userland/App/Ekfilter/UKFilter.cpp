@@ -41,16 +41,12 @@ UKFilter::UKFilter(){
 	r(3,3) = MPS_VEL_OBS_SIGMA * MPS_VEL_OBS_SIGMA;
 	r(4,4) = r(3,3);
 	r(5,5) = r(3,3);
-	r(6,6) = MAG_OBS_SIGMA * MAG_OBS_SIGMA;
-	r(7,7) = r(6,6);
-	r(8,8) = r(6,6);
 
 	for(int32_t i=0;i<3;i++){
 		//discrete white noise
 		q(i,i) = MPSPS_ACL_SIGMA * MPSPS_ACL_SIGMA;
 		q(i+3,i+3) = RPS_RATE_SIGMA * RPS_RATE_SIGMA;
 		q(i+6,i+6) = RPS_RATE_BIAS_SIGMA * RPS_RATE_BIAS_SIGMA;
-		q(i+9,i+9) = MAG_BIAS_SIGMA * MAG_BIAS_SIGMA;
 	}
 
 	//rate -> attitude
@@ -61,10 +57,6 @@ UKFilter::UKFilter(){
 	g(9,6) = S_TIMESTEP;
 	g(10,7) = S_TIMESTEP;
 	g(11,8) = S_TIMESTEP;
-	//mag bias stability
-	g(12,9) = S_TIMESTEP;
-	g(13,10) = S_TIMESTEP;
-	g(14,11) = S_TIMESTEP;
 
 
 	float tmpMPos[3] = {0,0,0};
@@ -85,7 +77,7 @@ void UKFilter::reset(float mPos[3], float mpsVel[3], Quaternion<float> qAttitude
 	x(7) = qAttitude.x;
 	x(8) = qAttitude.y;
 	x(9) = qAttitude.z;
-	//x(10)-x(15) = 0;
+	//x(10)-x(12) = 0;
 
 	p.setZero();
 	p(0,0) = INITIAL_POS_SIGMA * INITIAL_POS_SIGMA;
@@ -100,9 +92,6 @@ void UKFilter::reset(float mPos[3], float mpsVel[3], Quaternion<float> qAttitude
 	p(9,9) = INITIAL_RATEBIAS_SIGMA * INITIAL_RATEBIAS_SIGMA;
 	p(10,10) = p(9,9);
 	p(11,11) = p(9,9);
-	p(12,12) = INITIAL_MAGBIAS_SIGMA * INITIAL_MAGBIAS_SIGMA;
-	p(13,13) = p(12,12);
-	p(14,14) = p(12,12);
 }
 
 Eigen::Vector<float,UKFilter::N+1> UKFilter::addX(Eigen::Vector<float,N+1> x, Eigen::Vector<float,N> u){
@@ -207,15 +196,6 @@ Eigen::Vector<float,UKFilter::ZN> UKFilter::hx(Eigen::Vector<float,N+1> x){
 
 	Quaternion<float> qAtt = Quaternion<float>(x(6),x(7),x(8),x(9));
 
-	const Quaternion<float> qRefMag = Quaternion<float>(0,cosf(RAD_MAG_DIP_ANGLE),0,sinf(RAD_MAG_DIP_ANGLE));
-	Quaternion<float> estMag = qAtt.con().rotate(qRefMag).normalized();
-
-//	printf("att = %.3lf, %.3lf, %.3lf\n",qAtt.getRadRoll()*180/M_PI,qAtt.getRadPitch()*180/M_PI,qAtt.getRadHeading()*180/M_PI);
-
-	z(6) = estMag.x-x(13);
-	z(7) = estMag.y-x(14);
-	z(8) = estMag.z-x(15);
-
 	return z;
 }
 
@@ -254,7 +234,7 @@ void UKFilter::predict(float mpspsAcl[3], float rpsRate[3]){
 	p = pp + g*q*g.transpose();
 }
 
-void UKFilter::update(float mPos[3], float mpsVel[3], float mag[3]){
+void UKFilter::update(float mPos[3], float mpsVel[3]){
 	Eigen::Matrix<float,2*N+1,ZN>sigmaH = Eigen::Matrix<float,2*N+1,ZN>();
 
 //	printf("------------------start sigmaH--------------------\n");
@@ -290,9 +270,6 @@ void UKFilter::update(float mPos[3], float mpsVel[3], float mag[3]){
 	z(3) = mpsVel[0];
 	z(4) = mpsVel[1];
 	z(5) = mpsVel[2];
-	z(6) = mag[0];
-	z(7) = mag[1];
-	z(8) = mag[2];
 
 //	printf("---------------z----------------\n");
 //	std::cout<<z<<std::endl;
@@ -350,18 +327,6 @@ void UKFilter::getRpsRateBias(float rateRpsBias[3]){
 	rateRpsBias[1] = x(11);
 	rateRpsBias[2] = x(12);
 }
-void UKFilter::getMagBias(float magBias[3]){
-	magBias[0] = x(13);
-	magBias[1] = x(14);
-	magBias[2] = x(15);
-}
-
-
-
-
-
-
-
 
 
 

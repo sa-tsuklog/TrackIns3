@@ -12,6 +12,7 @@
 #include "Device/SCH16T/Sch16t.h"
 #include "Device/BM1422/BM1422.h"
 #include "Device/Power/Power.h"
+#include "Device/AudioDAC/AudioDAC.h"
 
 EkfSensorManagement::EkfSensorManagement(){
 	insQueue = xQueueCreate(INS_QUEUE_DEPTH,sizeof(InsData));
@@ -26,6 +27,7 @@ void EkfSensorManagement::EkfSensorManagementTask(){
 	vTaskDelay(10);
 	Power::GetInstance()->power3V3AOn(true);
 	Power::GetInstance()->power1V1On(true);
+	AudioDAC::GetInstance()->setMAmp(0);
 
 	vTaskDelay(100);
 	Sch16t::GetInstance()->reset(false);
