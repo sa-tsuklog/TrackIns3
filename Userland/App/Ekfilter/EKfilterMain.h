@@ -39,12 +39,12 @@ private:
 //	static constexpr float RAD_REF_PITCH_CORRECTION = 0;
 	static constexpr float RAD_REF_ROLL_BASE = M_PI/2;
 	static constexpr float RAD_REF_PITCH_BASE = M_PI/2;
-		static constexpr float RAD_REF_ROLL_CORRECTION = (10.0)/180.0*M_PI;
-		static constexpr float RAD_REF_PITCH_CORRECTION = (6.0)/180.0*M_PI;
+		static constexpr float RAD_REF_ROLL_CORRECTION = (7.0)/180.0*M_PI;
+		static constexpr float RAD_REF_PITCH_CORRECTION = (8.0)/180.0*M_PI;
 	static constexpr float RAD_REF_HEADING_CORRECTION = 0;
 	static constexpr float DYNAMIC_REF_HEADING_SMOOTHING_FACTOR = 0.9998;
 //	static constexpr float DYNAMIC_REF_HEADING_SMOOTHING_FACTOR = 1.0;
-	static constexpr float RAD_DYNAMIC_REF_HEADING_THRESHOLD = 2*M_PI/180;
+	static constexpr float RAD_DYNAMIC_REF_HEADING_THRESHOLD = 0.5*M_PI/180;
 	float radRefHeading;
 
 	static constexpr float RAD_LOOKDOWN_PITCH_THRESHOLD = -30 * M_PI/180;
@@ -59,14 +59,14 @@ private:
 	static constexpr float JOYPAD_SERVO_GAIN_FLOOR = 0.01;
 	static constexpr float JOYPAD_SERVO_I_SMOOTHING_FACTOR = 0.6;
 
-	static constexpr float UKFRAD_TO_JOYRAD_HEADING_GAIN0 = 3.0;
+	static constexpr float UKFRAD_TO_JOYRAD_HEADING_GAIN0 = 4.0;
 	static constexpr float UKFRAD_TO_JOYRAD_HEADING_GAIN1 = 6;
 	static constexpr float UKFRAD_TO_JOYRAD_HEADING_GAIN2 = 0;
 	static constexpr float RAD_HEADING_GAIN0_START_POINT = 0 * M_PI/180;
 	static constexpr float RAD_HEADING_GAIN0_END_POINT = 4 * M_PI/180;
 	static constexpr float RAD_HEADING_GAIN1_START_POINT = 8 * M_PI/180;
-	static constexpr float RAD_HEADING_GAIN1_END_POINT = 35 * M_PI/180;
-	static constexpr float RAD_HEADING_GAIN2_START_POINT = 37.6 * M_PI/180;
+	static constexpr float RAD_HEADING_GAIN1_END_POINT = 34 * M_PI/180;
+	static constexpr float RAD_HEADING_GAIN2_START_POINT = 36.6 * M_PI/180;
 	static constexpr float RAD_HEADING_GAIN2_END_POINT = 180 * M_PI/180;
 	static constexpr float RAD_HEADING_LIMIT = RAD_HEADING_GAIN2_START_POINT;
 
@@ -81,14 +81,14 @@ private:
 	static constexpr float HEADING_TRANSITION1_GAMMA = UKFRAD_TO_JOYRAD_HEADING_GAIN1 * RAD_HEADING_GAIN1_END_POINT + HEADING_SECTION1_OFFSET - HEADING_TRANSITION1_ALPHA * RAD_HEADING_GAIN1_END_POINT * RAD_HEADING_GAIN1_END_POINT - HEADING_TRANSITION1_BETA * RAD_HEADING_GAIN1_END_POINT;
 	static constexpr float HEADING_SECTION2_OFFSET = HEADING_TRANSITION1_ALPHA * RAD_HEADING_GAIN2_START_POINT * RAD_HEADING_GAIN2_START_POINT + HEADING_TRANSITION1_BETA * RAD_HEADING_GAIN2_START_POINT + HEADING_TRANSITION1_GAMMA - UKFRAD_TO_JOYRAD_HEADING_GAIN2*RAD_HEADING_GAIN2_START_POINT;
 
-	static constexpr float UKFRAD_TO_JOYRAD_PITCH_GAIN0 = 3;
+	static constexpr float UKFRAD_TO_JOYRAD_PITCH_GAIN0 = 4;
 	static constexpr float UKFRAD_TO_JOYRAD_PITCH_GAIN1 = 6;
 	static constexpr float UKFRAD_TO_JOYRAD_PITCH_GAIN2 = 0;
 	static constexpr float RAD_PITCH_GAIN0_START_POINT = 0 * M_PI/180;
 	static constexpr float RAD_PITCH_GAIN0_END_POINT = 4 * M_PI/180;
 	static constexpr float RAD_PITCH_GAIN1_START_POINT = 8 * M_PI/180;
-	static constexpr float RAD_PITCH_GAIN1_END_POINT = 18 * M_PI/180;
-	static constexpr float RAD_PITCH_GAIN2_START_POINT = 38 * M_PI/180;
+	static constexpr float RAD_PITCH_GAIN1_END_POINT = 17 * M_PI/180;
+	static constexpr float RAD_PITCH_GAIN2_START_POINT = 37 * M_PI/180;
 	static constexpr float RAD_PITCH_GAIN2_END_POINT = 180 * M_PI/180;
 	static constexpr float RAD_PITCH_LIMIT = RAD_PITCH_GAIN2_START_POINT;
 
